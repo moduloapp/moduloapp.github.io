@@ -10,7 +10,7 @@ App per l'asta dal vivo di una lega tra amici, riuniti nella stessa stanza. Il c
 > [!NOTE]
 > Questo archivio contiene il sito. Il codice dell'app non è pubblico: qui sotto è descritto com'è costruita.
 
-**Indice:** [Architettura](#architettura) · [Il percorso di un rilancio](#il-percorso-di-un-rilancio) · [Scelte di progetto](#scelte-di-progetto) · [Tecnologie](#tecnologie) · [Prove](#prove) · [Dati e rete](#dati-e-rete) · [Il sito](#il-sito) · [Licenza](#licenza)
+**Indice:** [Architettura](#architettura) · [Il percorso di un rilancio](#il-percorso-di-un-rilancio) · [Scelte di progetto](#scelte-di-progetto) · [Tecnologie](#tecnologie) · [Prove](#prove) · [Dati e rete](#dati-e-rete) · [Licenza](#licenza)
 
 ## Architettura
 
@@ -105,41 +105,6 @@ I numeri vengono da simulazioni. Le prove su reti domestiche e dispositivi diver
 - Ogni squadra riceve una chiave salvata nel browser, con cui rientra da sola dopo una caduta.
 - A ogni vendita si salva una copia dell'asta, che si può riprendere anche su un altro computer.
 - L'elenco dei giocatori non è compreso: si importa da Excel o CSV. Le rose si esportano in CSV.
-
-## Il sito
-
-HTML, CSS e JavaScript senza librerie e senza passaggi di costruzione. GitHub Pages pubblica la cartella `docs`.
-
-```text
-docs/
-├── index.html           pagina principale
-├── come-funziona.html   guida animata
-├── privacy.html
-├── note-legali.html
-├── stile/               fogli di stile
-├── script/              animazioni e guida
-├── immagini/
-│   ├── marchio/         logo, icona, anteprima
-│   ├── scene/           dispositivi in 3D, già renderizzati
-│   ├── schermi/         schermate appoggiate in prospettiva sulle scene
-│   └── guida/           schermate della guida
-└── caratteri/           Unbounded e Mona Sans, con le licenze
-```
-
-Per vederlo sul proprio computer:
-
-```bash
-git clone https://github.com/moduloapp/moduloapp.github.io.git
-cd moduloapp.github.io
-python3 -m http.server 8000 --directory docs
-```
-
-Poi si apre `http://localhost:8000`.
-
-- **Schermate vere.** Sono prese dall'app e disposte sui dispositivi con `matrix3d`. Giocatori, squadre della lega e prezzi sono inventati.
-- **Niente da fuori.** Caratteri, immagini e script arrivano dal sito stesso. Nessun cookie.
-- **Accessibilità.** Con «riduci movimento» attivo la pagina resta ferma e leggibile.
-- **Verificato** in Chrome e nel motore di Safari, da 360 a 1920 px.
 
 ## Licenza
 
