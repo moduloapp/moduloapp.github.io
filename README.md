@@ -15,22 +15,23 @@ App per l'asta dal vivo di una lega tra amici, riuniti nella stessa stanza. Il c
 ## Architettura
 
 ```mermaid
-flowchart LR
+flowchart TB
+    T["Telefoni e tablet<br>browser"]
+    TV["TV<br>finestra HDMI o browser"]
     subgraph PC["Computer di chi organizza"]
-        direction TB
-        F["Finestra di chi conduce"]
         S["Server<br>HTTP + WebSocket"]
+        F["Finestra di chi conduce"]
         M["Motore delle regole"]
         D[("SQLite")]
-        F <--> S
+        S <--> F
         S <--> M
         S --> D
     end
-    TV["TV<br>finestra HDMI o browser"]
-    T["Telefoni e tablet<br>browser"]
-    S -- "eventi" --> TV
     T -- "comandi" --> S
     S -- "eventi" --> T
+    S -- "eventi" --> TV
+    PC ~~~ V[" "]
+    style V fill:none,stroke:none
 ```
 
 | Parte | Compito |
@@ -44,6 +45,7 @@ flowchart LR
 ## Il percorso di un rilancio
 
 ```mermaid
+%%{init: {"sequence": {"mirrorActors": false}}}%%
 sequenceDiagram
     participant T as Telefono
     participant S as Server
