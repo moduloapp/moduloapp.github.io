@@ -1,0 +1,8 @@
+/* da una pagina all'altra, come nell'app: la nuova arriva da destra e copre la vecchia, con un'ombra nera. Tornando alla prima, si toglie. */
+@view-transition{navigation:auto}
+::view-transition-image-pair(root){isolation:auto}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.52s;animation-timing-function:cubic-bezier(.3,.7,.1,1);animation-fill-mode:both}
+::view-transition{background:#000}::view-transition-old(root){animation-name:sotto}::view-transition-new(root){animation-name:arriva;box-shadow:-30px 0 90px 20px #000}
+@keyframes arriva{from{transform:translateX(100%)}}@keyframes sotto{to{transform:translateX(-14%);filter:brightness(.45)}}
+/* aperta da un link, o dove il browser non sa passare da una pagina all'altra: sale il contenuto */
+html.da-sola body>*{animation:sale .6s cubic-bezier(.2,.8,.2,1) both}html.da-sola main{animation-delay:.05s}@keyframes sale{from{transform:translateY(46px);opacity:0}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html.da-sola body>*{animation:none}}
