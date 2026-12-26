@@ -1,192 +1,146 @@
-<div align="center">
+<a href="https://moduloapp.github.io"><img src=".github/immagini/copertina.jpg" alt="Modulo: una TV e un telefono con la stessa asta" width="100%"></a>
 
-<a href="https://moduloapp.github.io"><img src=".github/immagini/copertina.jpg" alt="Stasera in TV c'è la vostra asta: una TV e un telefono con lo stesso giocatore all'asta" width="100%"></a>
+# Modulo
 
-<br><br>
+App per l'asta dal vivo di una lega tra amici, riuniti nella stessa stanza. Il computer di chi organizza fa da server, la TV mostra l'asta, telefoni e tablet rilanciano dal browser. Funziona sulla rete di casa, anche senza internet.
 
-# La serata più attesa dell'anno merita uno schermo grande
+**Stato:** in sviluppo, uscita prevista nel 2027 per macOS e Windows, gratuita.<br>
+**Sito:** [moduloapp.github.io](https://moduloapp.github.io) · [come funziona, passo per passo](https://moduloapp.github.io/come-funziona.html)
 
-**Modulo porta l'asta della vostra lega sulla TV di casa e mette i rilanci nei telefoni di tutti.**<br>
-Gratis, senza pubblicità, per Mac e Windows. In arrivo nel 2027.
+> [!NOTE]
+> Questo archivio contiene il sito. Il codice dell'app non è pubblico: qui sotto è descritto com'è costruita.
 
-### [Guarda il sito](https://moduloapp.github.io) &nbsp;·&nbsp; [Segui la serata passo per passo](https://moduloapp.github.io/come-funziona.html)
+**Indice:** [Architettura](#architettura) · [Il percorso di un rilancio](#il-percorso-di-un-rilancio) · [Scelte di progetto](#scelte-di-progetto) · [Tecnologie](#tecnologie) · [Prove](#prove) · [Dati e rete](#dati-e-rete) · [Il sito](#il-sito) · [Licenza](#licenza)
 
-</div>
-
-<br>
-
-Ogni lega ha quello che tiene i conti su un foglio, quello che giura di aver detto trenta prima degli altri e quello che a mezzanotte scopre di avere ancora sei posti vuoti e due crediti. Modulo si occupa di tutti e tre: il computer di chi organizza fa da arbitro, la TV racconta l'asta e a voi resta la parte divertente, cioè rovinarvi per un attaccante.
-
-<br>
-
-## Il nome arriva a sorpresa
-
-<img src=".github/immagini/ingresso.gif" alt="L'ingresso di un giocatore: prima il ruolo, poi il club, infine il nome Bianchi" width="100%">
-
-Prima il ruolo, poi il club, e intanto in salotto si fanno già i conti. Il nome compare nello stesso istante su tutti gli schermi e non lo conosce in anticipo nessuno, nemmeno chi organizza.
-
-<br>
-
-## Per rilanciare basta un tocco
-
-<img src=".github/immagini/rilancio.jpg" alt="Un tablet e un telefono con la stessa asta, a 62 crediti" width="100%">
-
-La cifra è già scritta sul pulsante e sotto il nome c'è quanto vi resta. Se due pollici partono quasi insieme, decide il computer: la moviola mostra in TV chi è arrivato prima e di quanti millesimi. Le discussioni si possono fare lo stesso, ma durano meno.
-
-<br>
-
-## Quando restano in due, la TV si divide
-
-<img src=".github/immagini/sfida.jpg" alt="La TV divisa in due colori: Dinamo Spritz a 79, Real Materasso a 78" width="100%">
-
-Ogni rilancio sposta il confine fra le due squadre. Chi si è già ritirato prova a indovinare il prezzo, dice chi la spunta e manda commenti che compaiono in diretta sulla TV, con la sportività che gli conoscete.
-
-<br>
-
-## Venduto, e i telefoni cambiano colore
-
-<img src=".github/immagini/venduto.jpg" alt="Tre telefoni: verde per chi ha preso il giocatore, rosso per chi ha perso, grigio per chi guardava" width="100%">
-
-Si capisce com'è andata guardando le facce, ma il colore toglie ogni dubbio.
-
-<br>
-
-## Alla fine sfilano tutte le squadre
-
-<img src=".github/immagini/sfilata.jpg" alt="La TV mostra il Real Materasso schierato in campo, con la panchina di fianco" width="100%">
-
-Una alla volta, panchina compresa, con l'acquisto più caro in bella vista. È il momento in cui qualcuno dovrà spiegare quegli 88 crediti davanti a tutti. Poi le rose si scaricano in un file, già in ordine.
-
-<br>
-
-## Come funziona
-
-<img src=".github/immagini/tavolo.jpg" alt="Un tavolo dall'alto: il computer di chi organizza con telefoni e tablet già collegati" width="100%">
-
-| | Che cosa si fa |
-| :---: | --- |
-| **1** | **Chi organizza crea l'asta sul computer.** Sceglie squadre, crediti, posti in rosa e ordine di uscita, poi carica il listone in Excel o CSV. |
-| **2** | **Si accende la TV**, con un cavo HDMI oppure aprendo il suo browser. |
-| **3** | **Gli altri inquadrano il codice** con telefono o tablet e scelgono il nome della squadra. Non c'è niente da installare. |
-| **4** | **Si gioca.** Esce un giocatore, si rilancia, il tempo riparte a ogni offerta e quando scade è venduto. |
-| **5** | **Chi conduce tiene le redini.** Pausa per le pizze, correzioni, vendite annullate anche dopo: i crediti tornano a posto da soli. |
-| **6** | **Le rose sono pronte**, sul telefono di ognuno e in un file per tutta la lega. |
-
-### Tutto resta in casa vostra
+## Architettura
 
 ```mermaid
 flowchart LR
-    C["<b>Il computer di chi organizza</b><br>tiene i conti e fa da arbitro"]
-    TV["<b>La TV</b><br>il palco"]
-    T["<b>Telefoni e tablet</b><br>i pulsanti"]
-    C -- "cavo HDMI o browser" --> TV
-    T -- "rilanci e commenti, via WiFi" --> C
-    C -- "prezzo, tempo, crediti" --> T
-    style C fill:#FF2A86,stroke:#000,color:#000
-    style TV fill:#000,stroke:#FF2A86,color:#fff
-    style T fill:#fff,stroke:#000,color:#000
+    subgraph PC["Computer di chi organizza"]
+        direction TB
+        F["Finestra di chi conduce"]
+        S["Server<br>HTTP + WebSocket"]
+        M["Motore delle regole"]
+        D[("SQLite")]
+        F <--> S
+        S <--> M
+        S --> D
+    end
+    TV["TV<br>finestra HDMI o browser"]
+    T["Telefoni e tablet<br>browser"]
+    S -- "eventi" --> TV
+    T -- "comandi" --> S
+    S -- "eventi" --> T
 ```
 
-I dispositivi si parlano attraverso il WiFi di casa e internet può anche mancare. Nessun account da creare, nessun dato che esce dal salotto.
-
-<br>
-
-## Perché farla così
-
-| | |
+| Parte | Compito |
 | --- | --- |
-| **È gratis per davvero** | Vale per l'app, per ogni dispositivo che si collega e per ogni funzione. I crediti sono gli unici soldi che potrete sperperare. |
-| **La rosa si finisce sempre** | Ogni telefono sa fin dove potete spingervi e tiene da parte i crediti per i posti ancora vuoti. |
-| **Se salta la corrente si riparte da lì** | Ogni rilancio viene salvato prima ancora di comparire. Riaccendete e l'asta è ferma allo stesso prezzo. |
-| **Le regole sono le vostre** | Da 4 a 20 squadre, crediti e rose a piacere, uscita per ruolo, a caso o a chiamata. |
-| **Il prezzo giusto dovete saperlo voi** | L'app fa i conti e non vi dirà mai quanto vale un giocatore. Certe brutte figure è giusto che restino vostre. |
+| **Motore** | Regole dell'asta come funzioni pure: `(stato, comando, istante) → eventi`. Orologio e numeri casuali arrivano da fuori, quindi ogni asta si può rigiocare identica. |
+| **Stanza** | Registro degli eventi, scadenze, connessioni, e ciò che ogni dispositivo può vedere. Non sa dove gira: archivio e rete le vengono passati. |
+| **Protocollo** | Messaggi con versione, controllati in entrata e in uscita. |
+| **Server** | Pagine via HTTP, comandi ed eventi via WebSocket. Sta in un processo separato dalla finestra: se la finestra si blocca, l'asta continua. |
+| **Interfaccia** | Le stesse pagine web per telefono, tablet, computer e TV. |
 
-<br>
+## Il percorso di un rilancio
 
-## Le domande che farà il più scettico della lega
+```mermaid
+sequenceDiagram
+    participant T as Telefono
+    participant S as Server
+    participant D as SQLite
+    participant A as Tutti gli schermi
+    T->>S: rilancio {id, importo, giocatore}
+    S->>S: controlla le regole
+    S->>D: scrive evento e risposta
+    D-->>S: scritto su disco
+    S-->>T: ok, seq
+    S-->>A: evento con seq
+    Note over T,S: senza risposta il telefono rimanda lo stesso id
+```
 
-<details>
-<summary><b>Quanto costa?</b></summary>
-<br>
-Niente, e non ci sono nemmeno pubblicità o funzioni a pagamento.
-</details>
+Il prezzo cambia sugli schermi quando arriva l'evento, anche per chi ha rilanciato: il dispositivo non anticipa mai l'esito.
 
-<details>
-<summary><b>Devono installare qualcosa tutti quanti?</b></summary>
-<br>
-Solo chi organizza, sul suo computer Mac o Windows. Telefoni, tablet e TV usano il browser che hanno già.
-</details>
+## Scelte di progetto
 
-<details>
-<summary><b>Serve internet?</b></summary>
-<br>
-Serve il WiFi di casa, perché i dispositivi si collegano al computer. La connessione a internet può anche essere spenta.
-</details>
+- **Decide solo il server.** Ordine dei rilanci, tempo, crediti ed estrazione. Vale l'ordine di arrivo al server; gli orari dei dispositivi non contano.
+- **Prima si scrive, poi si conferma.** Evento e risposta vanno su disco nella stessa transazione (`WAL`, `synchronous=FULL`). Se si spegne il computer, l'asta riparte in pausa sullo stesso giocatore e allo stesso prezzo.
+- **Ogni comando conta una volta.** Ha un `id` creato dal dispositivo: ripetuto, riceve la stessa risposta senza effetto doppio.
+- **Eventi numerati.** Chi trova un buco nella sequenza chiede quelli mancanti; se sono troppi riceve lo stato intero.
+- **Scadenze come istanti assoluti.** I dispositivi misurano lo scarto dall'orologio del server. L'asta si chiude 150 ms dopo lo zero visibile, per non penalizzare chi tocca all'ultimo.
+- **Segreti fino all'ultimo.** Nome, club e quotazione partono dal server solo quando si aprono sullo schermo, per tutti, compreso chi conduce. Una prova legge i messaggi e fallisce se qualcosa esce prima.
+- **La rosa si può sempre completare.** Offerta massima = crediti rimasti − (posti vuoti − 1).
+- **Le animazioni non toccano lo stato.** Saltate o interrotte, dati e pulsanti sono già giusti.
 
-<details>
-<summary><b>E se a uno si spegne il telefono a metà asta?</b></summary>
-<br>
-L'asta si ferma e lo aspetta. Quando rientra ritrova la sua squadra, i suoi crediti e la sua rosa.
-</details>
+## Tecnologie
 
-<details>
-<summary><b>I giocatori sono già dentro?</b></summary>
-<br>
-No: il listone lo carica chi organizza, da un file Excel o CSV che ha il diritto di usare. Per fare una prova l'app crea da sola giocatori inventati.
-</details>
+| Ambito | Scelta |
+| --- | --- |
+| Linguaggio | TypeScript in modalità strict, dal server all'interfaccia |
+| Applicazione | Electron, un solo codice per macOS (Apple e Intel) e Windows (x64) |
+| Interfaccia | React, Vite, CSS e canvas |
+| Rete | WebSocket con `ws`, server HTTP di Node |
+| Archivio | SQLite con `node:sqlite`: nessun modulo da compilare |
+| Prove | Vitest, Playwright |
 
-<details>
-<summary><b>Gestisce anche il campionato?</b></summary>
-<br>
-Modulo pensa alla serata dell'asta. Voti e formazioni restano nell'app che usate già.
-</details>
+## Prove
 
-<details>
-<summary><b>Quando si può scaricare?</b></summary>
-<br>
-Nel 2027, in tempo per la prossima asta. L'app è alle prove generali e il download comparirà qui e sul sito.
-</details>
+| Che cosa | Come |
+| --- | --- |
+| Regole | Oltre 200 prove automatiche, con aste casuali e tracce di riferimento da riprodurre identiche |
+| Qualità delle prove | Errori inseriti apposta nel motore: circa il 93% viene scoperto |
+| Carico | 20 telefoni simulati più la TV: il 95% dei rilanci arriva entro 47 ms, misurato su un solo computer |
+| Guasti | Rete che cade, ritardi fino a 2 s, messaggi in disordine, app chiusa a forza, file rovinato |
+| Aspetto | Migliaia di schermate su misure e orientamenti diversi, in cerca di testi tagliati o sovrapposti |
+| Fluidità | Fotogrammi contati con il processore rallentato 4 e 6 volte |
+| Fotosensibilità | Mai più di 3 lampi al secondo su un quarto dello schermo |
 
-<br>
+I numeri vengono da simulazioni. Le prove su reti domestiche e dispositivi diversi sono in corso.
 
-<div align="center">
+## Dati e rete
 
-## Adesso convincete gli altri
+- Nessun account, nessuna statistica, nessun servizio esterno: squadre, rilanci e listone restano sul computer di chi organizza.
+- Il server accetta solo indirizzi della rete locale. Si entra con un codice di 4 caratteri e i tentativi sono limitati.
+- Ogni squadra riceve una chiave salvata nel browser, con cui rientra da sola dopo una caduta.
+- A ogni vendita si salva una copia dell'asta, che si può riprendere anche su un altro computer.
+- L'elenco dei giocatori non è compreso: si importa da Excel o CSV. Le rose si esportano in CSV.
 
-Il link da mandare al gruppo della lega è questo:
+## Il sito
 
-### [moduloapp.github.io](https://moduloapp.github.io)
-
-</div>
-
-<br>
-
----
-
-<details>
-<summary><b>Che cosa c'è in questo archivio</b></summary>
-<br>
-
-Qui ci sono le pagine del sito, in HTML, CSS e JavaScript puri. Il codice dell'app non è pubblico.
+HTML, CSS e JavaScript senza librerie e senza passaggi di costruzione. GitHub Pages pubblica la cartella `docs`.
 
 ```text
-docs/                    il sito, pubblicato su moduloapp.github.io
-├── index.html           la pagina principale
-├── come-funziona.html   la serata, passo per passo
+docs/
+├── index.html           pagina principale
+├── come-funziona.html   guida animata
 ├── privacy.html
 ├── note-legali.html
-├── stile/               i fogli di stile delle pagine
-├── script/              le animazioni
+├── stile/               fogli di stile
+├── script/              animazioni e guida
 ├── immagini/
-│   ├── marchio/         logo, icona e anteprima
-│   ├── scene/           i dispositivi in 3D
-│   ├── schermi/         le schermate che si muovono sui dispositivi
-│   └── guida/           le schermate di «Come funziona»
+│   ├── marchio/         logo, icona, anteprima
+│   ├── scene/           dispositivi in 3D, già renderizzati
+│   ├── schermi/         schermate appoggiate in prospettiva sulle scene
+│   └── guida/           schermate della guida
 └── caratteri/           Unbounded e Mona Sans, con le licenze
-.github/immagini/        le immagini di questa pagina
-LICENZA.md               che cosa si può fare con questi contenuti
 ```
 
-</details>
+Per vederlo sul proprio computer:
 
-<sub>Progetto indipendente, non collegato a leghe, squadre o altri giochi. Giocatori, squadre della lega e prezzi nelle immagini sono inventati. <a href="https://moduloapp.github.io/privacy.html">Privacy</a> · <a href="https://moduloapp.github.io/note-legali.html">Note legali</a> · <a href="LICENZA.md">Licenza</a></sub>
+```bash
+git clone https://github.com/moduloapp/moduloapp.github.io.git
+cd moduloapp.github.io
+python3 -m http.server 8000 --directory docs
+```
+
+Poi si apre `http://localhost:8000`.
+
+- **Schermate vere.** Sono prese dall'app e disposte sui dispositivi con `matrix3d`. Giocatori, squadre della lega e prezzi sono inventati.
+- **Niente da fuori.** Caratteri, immagini e script arrivano dal sito stesso. Nessun cookie.
+- **Accessibilità.** Con «riduci movimento» attivo la pagina resta ferma e leggibile.
+- **Verificato** in Chrome e nel motore di Safari, da 360 a 1920 px.
+
+## Licenza
+
+Tutti i diritti riservati: vedi [LICENZA.md](LICENZA.md). I caratteri sono distribuiti con licenza SIL Open Font License 1.1.
+
+Progetto indipendente, non collegato a leghe, squadre o altri giochi. [Privacy](https://moduloapp.github.io/privacy.html) · [Note legali](https://moduloapp.github.io/note-legali.html)
