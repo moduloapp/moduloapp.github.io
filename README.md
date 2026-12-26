@@ -1,6 +1,4 @@
-<a href="https://moduloapp.github.io"><img src=".github/immagini/copertina.jpg" alt="Modulo: una TV e un telefono con la stessa asta" width="100%"></a>
-
-# Modulo
+<h1><a href="https://moduloapp.github.io"><img src=".github/immagini/logo.svg" alt="Modulo" width="460"></a></h1>
 
 App per l'asta dal vivo di una lega tra amici, riuniti nella stessa stanza. Il computer di chi organizza fa da server, la TV mostra l'asta, telefoni e tablet rilanciano dal browser. Funziona sulla rete di casa, anche senza internet.
 
