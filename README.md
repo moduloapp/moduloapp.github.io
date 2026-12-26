@@ -12,25 +12,13 @@ App per l'asta dal vivo di una lega tra amici, riuniti nella stessa stanza. Il c
 
 ## Architettura
 
-```mermaid
-flowchart TB
-    T["Telefoni e tablet<br>browser"]
-    TV["TV<br>finestra HDMI o browser"]
-    subgraph PC["Computer di chi organizza"]
-        S["Server<br>HTTP + WebSocket"]
-        F["Finestra di chi conduce"]
-        M["Motore delle regole"]
-        D[("SQLite")]
-        S <--> F
-        S <--> M
-        S --> D
-    end
-    T -- "comandi" --> S
-    S -- "eventi" --> T
-    S -- "eventi" --> TV
-    PC ~~~ V[" "]
-    style V fill:none,stroke:none
-```
+Tutto ruota attorno al computer di chi organizza. È lì che gira il server, ed è l'unico punto in cui si prendono decisioni: gli altri dispositivi mostrano l'asta e inviano richieste.
+
+Telefoni e tablet aprono una pagina nel browser, sulla stessa rete WiFi, e restano collegati al server con un WebSocket. Quando qualcuno tocca un pulsante parte un **comando**. Il server lo passa al motore delle regole, salva il risultato in un archivio SQLite sul disco e solo allora invia a tutti l'**evento** corrispondente, che aggiorna gli schermi.
+
+La TV riceve gli stessi eventi e non invia mai comandi sull'asta. Può essere una seconda finestra dell'app, collegata via HDMI, oppure il browser del televisore. Anche la finestra di chi conduce è collegata allo stesso modo: durante l'asta ha più comandi degli altri, che passano dagli stessi controlli.
+
+Le parti sono separate, così ognuna si prova da sola:
 
 | Parte | Compito |
 | --- | --- |
