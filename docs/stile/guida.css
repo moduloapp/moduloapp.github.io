@@ -1,6 +1,6 @@
 /* la pagina «Come funziona» */
-@font-face{font-family:Unb;src:url(font/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:Mona;src:url(font/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:Unb;src:url(../caratteri/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Mona;src:url(../caratteri/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:light;--fu:#FF2A86;--m:clamp(20px,5vw,84px)}*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
 body{margin:0;background:#000;color:#fff;font:560 clamp(17px,1.25vw,20px)/1.45 Mona,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Unb,system-ui,sans-serif;font-weight:800;letter-spacing:-.05em;line-height:1.04;margin:0;text-wrap:balance}h1{font-size:clamp(38px,6vw,104px)}h2{font-size:clamp(31px,3.9vw,66px)}h3{font-size:clamp(20px,1.5vw,25px);letter-spacing:-.04em;line-height:1.12}p{margin:0;text-wrap:pretty}img,canvas{display:block}
