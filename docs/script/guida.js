@@ -3,7 +3,7 @@
 const calma=matchMedia('(prefers-reduced-motion:reduce)').matches,stretto=matchMedia('(max-width:960px)'),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dolce=t=>{t=cl(t);return t*t*(3-2*t)},esce=t=>1-(1-cl(t))**4,mix=(a,b,t)=>a+(b-a)*t;
 /* forma dei dispositivi: rapporto dello schermo, bordo e arrotondamenti in parti della larghezza */
 const TIPI={pc:{n:'Computer',ar:1280/742,b:.016,r:.02,ri:.008},tv:{n:'TV',ar:16/9,b:.01,r:.012,ri:.004},tel:{n:'Telefono',ar:390/844,b:.036,r:.15,ri:.118},tab:{n:'Tablet',ar:1180/820,b:.026,r:.04,ri:.018}};
-const lui={nome:'Bianchi',ruolo:'Attaccante',club:'Como',q:25};
+const lui={nome:'Bianchi',ruolo:'Attaccante',club:'Italia',q:25};
 /* Un passo: d secondi, p dove stanno i dispositivi [centro x %, centro y %, larghezza %] largo/stretto, q che cosa si vede [secondo, dispositivo, schermata, come arriva],
    k dove si tocca [secondo, dispositivo, schermata.punto], z dove ci si avvicina [secondo, dispositivo, x, y, quanto largo, quanto stretto] */
 const PC1={pc:[[50,46,90],[50,47,90]]},PCTV={pc:[[34,76,56],[50,73.5,72]],tv:[[62,24,74],[50,23.5,100]]};
